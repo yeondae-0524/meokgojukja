@@ -180,36 +180,106 @@ function calculateDrinkingStatus(
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('record')
 
+  const [slideDirection, setSlideDirection] =
+    useState<'left' | 'right'>('left')
+
+  const tabOrder: Tab[] = ['record', 'game', 'my']
+
+  const changeTab = (nextTab: Tab) => {
+    if (nextTab === activeTab) return
+
+    const currentIndex = tabOrder.indexOf(activeTab)
+    const nextIndex = tabOrder.indexOf(nextTab)
+
+    // 오른쪽 탭으로 이동
+    if (nextIndex > currentIndex) {
+      setSlideDirection('left')
+    } else {
+      // 왼쪽 탭으로 이동
+      setSlideDirection('right')
+    }
+
+    setActiveTab(nextTab)
+  }
+
   return (
     <div className="min-h-screen bg-neutral-100">
-      <main className="mx-auto min-h-screen max-w-md bg-white pb-28">
-        {activeTab === 'record' && <RecordPage />}
-        {activeTab === 'game' && <GamePage />}
-        {activeTab === 'my' && <MyPage />}
+      <main className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-white pb-28">
 
+        {/* 페이지 */}
+        <div
+          key={activeTab}
+          className={
+            slideDirection === 'left'
+              ? 'animate-[pageFromRight_0.32s_cubic-bezier(0.22,1,0.36,1)]'
+              : 'animate-[pageFromLeft_0.32s_cubic-bezier(0.22,1,0.36,1)]'
+          }
+        >
+          {activeTab === 'record' && <RecordPage />}
+          {activeTab === 'game' && <GamePage />}
+          {activeTab === 'my' && <MyPage />}
+        </div>
+
+        {/* 하단 Liquid Glass 탭 */}
         <div
           className="fixed bottom-0 left-1/2 z-50 w-full max-w-md -translate-x-1/2 px-4 pt-2"
           style={{
-            paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
+            paddingBottom:
+              'max(12px, env(safe-area-inset-bottom))',
           }}
         >
-          <nav className="flex rounded-3xl border border-neutral-200 bg-white/95 p-1.5 shadow-[0_-4px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl">
+          <nav
+            className="
+              relative flex overflow-hidden
+              rounded-3xl
+              border border-white/70
+              bg-white/55
+              p-1.5
+              shadow-[0_-2px_30px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]
+              backdrop-blur-2xl
+              backdrop-saturate-150
+            "
+          >
+            {/* 움직이는 활성 탭 */}
+            <div
+              className="
+                absolute bottom-1.5 top-1.5
+                rounded-[1.25rem]
+                bg-neutral-950/85
+                shadow-[0_4px_16px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.18)]
+                backdrop-blur-xl
+                transition-transform
+                duration-300
+                ease-[cubic-bezier(0.22,1,0.36,1)]
+              "
+              style={{
+                width: 'calc((100% - 12px) / 3)',
+                transform: `translateX(${
+                  activeTab === 'record'
+                    ? '0%'
+                    : activeTab === 'game'
+                      ? '100%'
+                      : '200%'
+                })`,
+              }}
+            />
+
             <TabButton
               label="기록"
               active={activeTab === 'record'}
-              onClick={() => setActiveTab('record')}
+              onClick={() => changeTab('record')}
             />
 
             <TabButton
               label="게임"
               active={activeTab === 'game'}
-              onClick={() => setActiveTab('game')}
+              onClick={() => changeTab('game')}
             />
 
             <TabButton
               label="MY"
               active={activeTab === 'my'}
-              onClick={() => setActiveTab('my')}
+              onClick={() => changeTab('my')}
             />
           </nav>
         </div>
@@ -1341,10 +1411,10 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 rounded-[1.25rem] py-3.5 text-sm font-semibold transition-all duration-200 ${
+      className={`relative z-10 flex-1 rounded-[1.25rem] py-3.5 text-sm font-semibold transition-colors duration-300 ${
         active
-          ? 'bg-neutral-950 text-white shadow-sm'
-          : 'text-neutral-400 active:bg-neutral-100'
+          ? 'text-white'
+          : 'text-neutral-500'
       }`}
     >
       {label}
