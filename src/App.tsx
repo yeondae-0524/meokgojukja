@@ -182,30 +182,37 @@ function App() {
 
   return (
     <div className="min-h-screen bg-neutral-100">
-      <main className="mx-auto min-h-screen max-w-md bg-white pb-24">
+      <main className="mx-auto min-h-screen max-w-md bg-white pb-28">
         {activeTab === 'record' && <RecordPage />}
         {activeTab === 'game' && <GamePage />}
         {activeTab === 'my' && <MyPage />}
 
-        <nav className="fixed bottom-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 border-t border-neutral-200 bg-white">
-          <TabButton
-            label="술자리 기록"
-            active={activeTab === 'record'}
-            onClick={() => setActiveTab('record')}
-          />
+        <div
+          className="fixed bottom-0 left-1/2 z-50 w-full max-w-md -translate-x-1/2 px-4 pt-2"
+          style={{
+            paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
+          }}
+        >
+          <nav className="flex rounded-3xl border border-neutral-200 bg-white/95 p-1.5 shadow-[0_-4px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl">
+            <TabButton
+              label="기록"
+              active={activeTab === 'record'}
+              onClick={() => setActiveTab('record')}
+            />
 
-          <TabButton
-            label="게임"
-            active={activeTab === 'game'}
-            onClick={() => setActiveTab('game')}
-          />
+            <TabButton
+              label="게임"
+              active={activeTab === 'game'}
+              onClick={() => setActiveTab('game')}
+            />
 
-          <TabButton
-            label="MY"
-            active={activeTab === 'my'}
-            onClick={() => setActiveTab('my')}
-          />
-        </nav>
+            <TabButton
+              label="MY"
+              active={activeTab === 'my'}
+              onClick={() => setActiveTab('my')}
+            />
+          </nav>
+        </div>
       </main>
     </div>
   )
@@ -1334,8 +1341,10 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 py-5 text-sm font-semibold ${
-        active ? 'text-neutral-950' : 'text-neutral-400'
+      className={`flex-1 rounded-[1.25rem] py-3.5 text-sm font-semibold transition-all duration-200 ${
+        active
+          ? 'bg-neutral-950 text-white shadow-sm'
+          : 'text-neutral-400 active:bg-neutral-100'
       }`}
     >
       {label}
