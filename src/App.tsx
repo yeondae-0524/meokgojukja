@@ -439,17 +439,23 @@ function RecordPage() {
 
   return (
     <section className="px-5 pt-8">
-      <p className="text-sm font-medium text-neutral-400">
-        먹고죽자
-      </p>
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#DDEFE2] bg-white/70 px-3 py-1.5 shadow-sm backdrop-blur-xl">
+  <span className="h-2 w-2 rounded-full bg-[#20B85A] shadow-[0_0_10px_rgba(32,184,90,0.45)]" />
 
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-neutral-950">
-        술자리 기록
-      </h1>
+  <span className="text-xs font-bold tracking-tight text-[#166534]">
+    먹고죽자
+  </span>
+</div>
 
-      <p className="mt-2 text-sm text-neutral-500">
-        마셨던 날을 가볍게 남겨보세요.
-      </p>
+<div className="mt-5">
+  <h1 className="text-[32px] font-extrabold leading-tight tracking-[-0.04em] text-neutral-950">
+    술자리 기록
+  </h1>
+
+  <p className="mt-2 text-[15px] leading-6 text-neutral-500">
+    마신 날은 잊어도, 기록은 남겨두세요.
+  </p>
+</div>
 
       <button
         onClick={() => {
@@ -457,7 +463,7 @@ function RecordPage() {
           setIsWriting(true)
         }}
         className="
-  mt-8 w-full rounded-2xl
+  mt-7 w-full rounded-2xl
   bg-[#20B85A]
   px-5 py-4
   text-base font-semibold text-white
@@ -505,12 +511,22 @@ function RecordPage() {
         </div>
 
         {visibleRecords.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-neutral-200 p-6 text-center">
-            <p className="text-sm text-neutral-400">
-              이 날짜에는 기록이 없습니다.
-            </p>
-          </div>
-        ) : (
+  <div className="mt-4 rounded-3xl bg-neutral-100/80 px-6 py-10 text-center">
+    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm">
+      <span className="h-2.5 w-2.5 rounded-full bg-[#20B85A]" />
+    </div>
+
+    <p className="mt-4 text-base font-bold text-neutral-700">
+      아직 기록이 없어요
+    </p>
+
+    <p className="mt-1.5 text-sm leading-5 text-neutral-400">
+      {selectedDate
+        ? '이날 마셨던 술자리를 기록해보세요.'
+        : '첫 술자리 기록을 남겨보세요.'}
+    </p>
+  </div>
+) : (
           <div className="mt-4 space-y-3">
             {visibleRecords.map((record) => (
               <RecordCard
@@ -582,26 +598,26 @@ function RecordDetail({
 
         <DetailRow
           label="맥주"
-          value={`${record.beer} × 500mL`}
+          value={`${record.beer}병`}
         />
       </div>
 
-      <div className="mt-6 rounded-3xl bg-neutral-950 p-6 text-white">
-        <p className="text-sm text-neutral-400">
-          1인 평균 음주량
-        </p>
+      <div className="mt-6 rounded-3xl bg-neutral-100 p-6">
+  <p className="text-sm font-medium text-neutral-500">
+    1인 평균 음주량
+  </p>
 
-        <p className="mt-2 text-3xl font-bold">
-          {sojuEquivalent.toFixed(2)}
-          <span className="ml-1 text-base font-medium text-neutral-400">
-            병
-          </span>
-        </p>
+  <p className="mt-2 text-3xl font-bold text-neutral-800">
+    {sojuEquivalent.toFixed(2)}
+    <span className="ml-1 text-base font-medium text-neutral-500">
+      병
+    </span>
+  </p>
 
-        <p className="mt-1 text-sm text-neutral-400">
-          소주 환산
-        </p>
-      </div>
+  <p className="mt-1 text-sm text-neutral-400">
+    소주 환산
+  </p>
+</div>
 
       <div className="mt-8 flex gap-3">
         <button
@@ -795,9 +811,18 @@ function RecordForm({
     initialRecord?.date ?? today,
   )
 
-  const [people, setPeople] = useState(
-    initialRecord?.people ?? '',
-  )
+  const initialPeople = initialRecord?.people
+  ? initialRecord.people
+      .split(',')
+      .map((name) => name.trim())
+  : []
+
+const [peopleNames, setPeopleNames] = useState<string[]>(
+  Array.from(
+    { length: initialRecord?.headCount ?? 1 },  
+    (_, index) => initialPeople[index] ?? '',
+  ),
+)
 
   const [headCount, setHeadCount] = useState(
     initialRecord?.headCount ?? 1,
@@ -822,7 +847,39 @@ function RecordForm({
       headCount,
     )
 
+  const changeHeadCount = (nextCount: number) => {
+  const safeCount = Math.max(1, nextCount)
+
+  setHeadCount(safeCount)
+
+  setPeopleNames((current) =>
+    Array.from(
+      { length: safeCount },
+      (_, index) => current[index] ?? '',
+    ),
+  )
+}
+
+const changePersonName = (
+  index: number,
+  name: string,
+) => {
+  setPeopleNames((current) =>
+    current.map((person, personIndex) =>
+      personIndex === index ? name : person,
+    ),
+  )
+}
+
   const handleSave = () => {
+    const trimmedPeople = peopleNames.map(
+  (name) => name.trim(),
+)
+
+if (trimmedPeople.some((name) => !name)) {
+  alert('함께 마신 사람의 이름을 모두 입력해주세요.')
+  return
+}
     if (soju === 0 && beer === 0) {
       alert('마신 술을 입력해주세요.')
       return
@@ -831,7 +888,7 @@ function RecordForm({
     const record: DrinkingRecord = {
       id: initialRecord?.id ?? Date.now(),
       date,
-      people,
+      people: trimmedPeople.join(', '),
       headCount,
       soju,
       beer,
@@ -868,32 +925,50 @@ function RecordForm({
           />
         </InputGroup>
 
-        <InputGroup label="함께 마신 사람">
-          <input
-            type="text"
-            value={people}
-            onChange={(e) =>
-              setPeople(e.target.value)
-            }
-            placeholder="철수, 민수, 영희"
-            className="input"
-          />
-        </InputGroup>
-
         <InputGroup label="총 인원">
-          <Counter
-            value={headCount}
-            onMinus={() =>
-              setHeadCount((value) =>
-                Math.max(1, value - 1),
-              )
-            }
-            onPlus={() =>
-              setHeadCount((value) => value + 1)
-            }
-            unit="명"
-          />
-        </InputGroup>
+  <Counter
+    value={headCount}
+    onMinus={() =>
+      changeHeadCount(headCount - 1)
+    }
+    onPlus={() =>
+      changeHeadCount(headCount + 1)
+    }
+    unit="명"
+  />
+</InputGroup>
+
+<InputGroup label="함께 마신 사람">
+  <div className="space-y-2">
+    {peopleNames.map((name, index) => (
+      <div
+        key={index}
+        className="flex items-center gap-3"
+      >
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-sm font-bold text-neutral-400">
+          {index + 1}
+        </div>
+
+        <input
+          type="text"
+          value={name}
+          onChange={(e) =>
+            changePersonName(
+              index,
+              e.target.value,
+            )
+          }
+          placeholder={
+            index === 0
+              ? '내 이름'
+              : `${index + 1}번째 사람`
+          }
+          className="input"
+        />
+      </div>
+    ))}
+  </div>
+</InputGroup>
 
         <InputGroup label="마신 술">
           <div className="space-y-3">
@@ -925,22 +1000,22 @@ function RecordForm({
           </div>
         </InputGroup>
 
-        <div className="rounded-2xl bg-neutral-950 p-5 text-white">
-          <p className="text-sm text-neutral-400">
-            {headCount}명 기준 1인 평균
-          </p>
+        <div className="rounded-3xl bg-neutral-100 p-5">
+  <p className="text-sm font-medium text-neutral-500">
+    {headCount}명 기준 1인 평균
+  </p>
 
-          <p className="mt-2 text-3xl font-bold tracking-tight">
-            {sojuEquivalent.toFixed(2)}
-            <span className="ml-1 text-base font-medium text-neutral-400">
-              병
-            </span>
-          </p>
+  <p className="mt-2 text-3xl font-bold tracking-tight text-neutral-800">
+    {sojuEquivalent.toFixed(2)}
+    <span className="ml-1 text-base font-medium text-neutral-500">
+      병
+    </span>
+  </p>
 
-          <p className="mt-1 text-sm text-neutral-400">
-            소주 환산 음주량
-          </p>
-        </div>
+  <p className="mt-1 text-sm text-neutral-400">
+    소주 환산 음주량
+  </p>
+</div>
 
         <InputGroup label="장소">
           <input
@@ -993,52 +1068,75 @@ function RecordCard({
   return (
     <button
       onClick={onClick}
-      className="w-full rounded-2xl border border-neutral-200 p-5 text-left transition active:scale-[0.99] active:bg-neutral-50"
+      className="
+        w-full overflow-hidden rounded-3xl
+        border border-neutral-200/80
+        bg-neutral-50/90
+        p-5 text-left
+        shadow-[0_5px_18px_rgba(0,0,0,0.035)]
+        backdrop-blur-xl
+        transition-all duration-200
+        active:scale-[0.985]
+        active:bg-white
+      "
     >
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-neutral-400">
+      {/* 상단 */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-neutral-400">
             {record.date}
           </p>
 
-          <p className="mt-1 text-lg font-bold text-neutral-950">
+          <h3 className="mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-800">
             {record.place || '장소 미입력'}
-          </p>
+          </h3>
         </div>
 
-        <span className="text-sm text-neutral-500">
+        <span className="shrink-0 rounded-full bg-[#EEF8F1] px-3 py-1.5 text-xs font-bold text-[#15803D]">
           {record.headCount}명
         </span>
       </div>
 
+      {/* 함께 마신 사람 */}
       {record.people && (
-        <p className="mt-4 text-sm text-neutral-500">
+        <p className="mt-3 truncate text-sm text-neutral-500">
           {record.people}
         </p>
       )}
 
+      {/* 술 */}
       <div className="mt-4 flex flex-wrap gap-2">
         {record.soju > 0 && (
-          <span className="rounded-full bg-neutral-100 px-3 py-1.5 text-sm">
+          <span className="rounded-xl bg-neutral-100 px-3 py-2 text-xs font-semibold text-neutral-700">
             소주 {record.soju}병
           </span>
         )}
 
         {record.beer > 0 && (
-          <span className="rounded-full bg-neutral-100 px-3 py-1.5 text-sm">
-            맥주 {record.beer} × 500mL
+          <span className="rounded-xl bg-neutral-100 px-3 py-2 text-xs font-semibold text-neutral-700">
+            맥주 {record.beer} 병
           </span>
         )}
       </div>
 
-      <div className="mt-5 border-t border-neutral-100 pt-4">
-        <p className="text-xs font-medium text-neutral-400">
-          1인 평균 음주량
-        </p>
+      {/* 하단 핵심 정보 */}
+      <div className="mt-5 flex items-end justify-between border-t border-neutral-100 pt-4">
+        <div>
+          <p className="text-xs font-medium text-neutral-400">
+            1인 평균 · 소주 환산
+          </p>
 
-        <p className="mt-1 text-xl font-bold text-neutral-950">
-          소주 환산 {sojuEquivalent.toFixed(2)}병
-        </p>
+          <p className="mt-1 text-2xl font-bold tracking-[-0.03em] text-neutral-700">
+            {sojuEquivalent.toFixed(2)}
+            <span className="ml-1 text-sm font-semibold text-neutral-500">
+              병
+            </span>
+          </p>
+        </div>
+
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF8F1] text-lg font-medium text-[#15803D]">
+          ›
+        </div>
       </div>
     </button>
   )
@@ -1076,19 +1174,43 @@ function Counter({
   return (
     <div className="flex items-center justify-between rounded-2xl bg-neutral-100 p-2">
       <button
+        type="button"
         onClick={onMinus}
-        className="h-11 w-11 rounded-xl bg-white text-xl"
+        className="
+          flex h-12 w-12 items-center justify-center
+          rounded-xl bg-white
+          text-xl font-medium text-neutral-500
+          shadow-sm
+          transition
+          active:scale-90
+          active:bg-neutral-200
+        "
       >
         −
       </button>
 
-      <span className="text-lg font-semibold">
-        {value}{unit}
-      </span>
+      <div className="text-center">
+        <span className="text-xl font-bold text-neutral-800">
+          {value}
+        </span>
+
+        <span className="ml-1 text-sm font-semibold text-neutral-400">
+          {unit}
+        </span>
+      </div>
 
       <button
+        type="button"
         onClick={onPlus}
-        className="h-11 w-11 rounded-xl bg-white text-xl"
+        className="
+          flex h-12 w-12 items-center justify-center
+          rounded-xl bg-white
+          text-xl font-medium text-neutral-700
+          shadow-sm
+          transition
+          active:scale-90
+          active:bg-neutral-200
+        "
       >
         +
       </button>
@@ -1108,28 +1230,56 @@ function AlcoholCounter({
   onPlus: () => void
 }) {
   return (
-    <div className="flex items-center rounded-2xl bg-neutral-100 p-3">
-      <span className="flex-1 font-semibold">
-        {name}
-      </span>
+    <div className="rounded-2xl bg-neutral-100 p-3">
+      <div className="flex items-center">
+        <span className="flex-1 font-semibold text-neutral-700">
+          {name}
+        </span>
 
-      <button
-        onClick={onMinus}
-        className="h-10 w-10 rounded-xl bg-white text-lg"
-      >
-        −
-      </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onMinus}
+            className="
+              flex h-10 w-10 items-center justify-center
+              rounded-xl bg-white
+              text-lg font-medium text-neutral-500
+              shadow-sm
+              transition
+              active:scale-90
+              active:bg-neutral-200
+            "
+          >
+            −
+          </button>
 
-      <span className="w-20 text-center font-semibold">
-        {value}병
-      </span>
+          <div className="w-[72px] text-center">
+            <span className="text-lg font-bold text-neutral-800">
+              {value}
+            </span>
 
-      <button
-        onClick={onPlus}
-        className="h-10 w-10 rounded-xl bg-white text-lg"
-      >
-        +
-      </button>
+            <span className="ml-1 text-xs font-semibold text-neutral-400">
+              병
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onPlus}
+            className="
+              flex h-10 w-10 items-center justify-center
+              rounded-xl bg-white
+              text-lg font-medium text-neutral-700
+              shadow-sm
+              transition
+              active:scale-90
+              active:bg-neutral-200
+            "
+          >
+            +
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -1225,18 +1375,23 @@ function MyPage() {
 
   return (
     <section className="px-5 pb-10 pt-8">
-      <p className="text-sm font-medium text-neutral-400">
-        먹고죽자
-      </p>
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#DDEFE2] bg-white/70 px-3 py-1.5 shadow-sm backdrop-blur-xl">
+  <span className="h-2 w-2 rounded-full bg-[#20B85A] shadow-[0_0_10px_rgba(32,184,90,0.45)]" />
 
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-neutral-950">
-        MY
-      </h1>
+  <span className="text-xs font-bold tracking-tight text-[#166534]">
+    먹고죽자
+  </span>
+</div>
 
-      <p className="mt-2 text-sm text-neutral-500">
-        내 음주 기록을 확인합니다.
-      </p>
+<div className="mt-5">
+  <h1 className="text-[32px] font-extrabold leading-tight tracking-[-0.04em] text-neutral-950">
+    MY
+  </h1>
 
+  <p className="mt-2 text-[15px] leading-6 text-neutral-500">
+    이번 달, 얼마나 마셨는지 확인해보세요.
+  </p>
+</div>
       <div className="mt-8">
         <p className="text-sm font-medium text-neutral-400">
           {currentYear}년 {Number(currentMonth)}월
@@ -1282,94 +1437,88 @@ function MyPage() {
       </div>
 
       <div className="mt-10">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-sm font-medium text-neutral-400">
-              주량
-            </p>
-            
+  <div className="flex items-center justify-between">
+    <div>
+      <p className="text-sm font-medium text-neutral-400">
+        주량
+      </p>
 
-            <h2 className="mt-1 text-2xl font-bold text-neutral-950">
-              내 주량
-            </h2>
-          </div>
+      <h2 className="mt-1 text-2xl font-bold text-neutral-950">
+        내 주량
+      </h2>
+    </div>
 
-          {myTolerance !== null && !isEditingTolerance && (
-            <button
-              onClick={() => setIsEditingTolerance(true)}
-              className="text-sm font-semibold text-neutral-500"
-            >
-              수정
-            </button>
-          )}
-        </div>
+    {myTolerance !== null && !isEditingTolerance && (
+      <button
+        onClick={() => setIsEditingTolerance(true)}
+        className="text-sm font-semibold text-[#15803D]"
+      >
+        수정
+      </button>
+    )}
+  </div>
 
-        {isEditingTolerance || myTolerance === null ? (
-          <div className="mt-4 rounded-3xl bg-neutral-100 p-5">
-            <label className="text-sm font-semibold text-neutral-700">
-              내가 생각하는 소주 주량
-            </label>
+  {isEditingTolerance || myTolerance === null ? (
+    <div className="mt-4 rounded-2xl bg-neutral-100 p-4">
+      <div className="flex items-center gap-3">
+        <input
+          type="number"
+          inputMode="decimal"
+          min="0.1"
+          step="0.1"
+          value={toleranceInput}
+          onChange={(e) =>
+            setToleranceInput(e.target.value)
+          }
+          placeholder="1.5"
+          className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-lg font-bold outline-none"
+        />
 
-            <div className="mt-3 flex items-center gap-3">
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0.1"
-                step="0.1"
-                value={toleranceInput}
-                onChange={(e) =>
-                  setToleranceInput(e.target.value)
-                }
-                placeholder="1.5"
-                className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-3 text-lg font-semibold outline-none"
-              />
+        <span className="font-semibold text-neutral-600">
+          병
+        </span>
 
-              <span className="font-semibold text-neutral-700">
-                병
-              </span>
-            </div>
-
-            <div className="mt-4 flex gap-2">
-              <button
-                onClick={saveTolerance}
-                className="flex-1 rounded-2xl bg-neutral-950 py-3.5 font-semibold text-white"
-              >
-                저장
-              </button>
-
-              {myTolerance !== null && (
-                <button
-                  onClick={() => {
-                    setToleranceInput(String(myTolerance))
-                    setIsEditingTolerance(false)
-                  }}
-                  className="flex-1 rounded-2xl bg-white py-3.5 font-semibold text-neutral-600"
-                >
-                  취소
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
-            <p className="text-sm text-neutral-500">
-              내가 설정한 주량
-            </p>
-
-            <p className="mt-2 text-3xl font-bold tracking-tight text-neutral-950">
-              {myTolerance.toFixed(1)}
-              <span className="ml-1 text-base font-medium text-neutral-500">
-                병
-              </span>
-            </p>
-
-            <p className="mt-1 text-sm text-neutral-400">
-              소주 기준
-            </p>
-          </div>
-        )}
+        <button
+          onClick={saveTolerance}
+          className="rounded-xl bg-[#20B85A] px-5 py-3 font-semibold text-white active:bg-[#199E4C]"
+        >
+          저장
+        </button>
       </div>
-      <div className="mt-10 pb-4">
+
+      {myTolerance !== null && (
+        <button
+          onClick={() => {
+            setToleranceInput(String(myTolerance))
+            setIsEditingTolerance(false)
+          }}
+          className="mt-3 text-sm font-medium text-neutral-400"
+        >
+          취소
+        </button>
+      )}
+    </div>
+  ) : (
+    <div className="mt-4 flex items-center justify-between rounded-2xl bg-neutral-100 px-5 py-4">
+      <div>
+        <p className="text-sm text-neutral-500">
+          소주 기준
+        </p>
+
+        <p className="mt-0.5 text-xs text-neutral-400">
+          내가 생각하는 주량
+        </p>
+      </div>
+
+      <p className="text-2xl font-bold tracking-tight text-neutral-950">
+        {myTolerance.toFixed(1)}
+        <span className="ml-1 text-base font-semibold text-neutral-500">
+          병
+        </span>
+      </p>
+    </div>
+  )}
+</div>      <div className="mt-10 pb-4">
   <div className="flex items-end justify-between">
     <h2 className="text-xl font-bold text-neutral-950">
       음주 상태
