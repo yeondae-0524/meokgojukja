@@ -47,6 +47,14 @@ const DRINKING_LEVELS = [
   '간 비상사태',
 ]
 
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 function parseLocalDate(dateString: string) {
   const [year, month, day] = dateString
     .split('-')
@@ -72,15 +80,16 @@ function calculateDrinkingStatus(
   })
 
   if (recentRecords.length === 0) {
-    return {
-      level: 0,
-      name: DRINKING_LEVELS[0],
-      totalAmount: 0,
-      drinkingDays: 0,
-      bingeCount: 0,
-      maxSingleAmount: 0,
-    }
+  return {
+    level: 0,
+    name: DRINKING_LEVELS[0],
+    totalAmount: 0,
+    drinkingDays: 0,
+    bingeCount: 0,
+    maxSingleAmount: 0,
+    recentRecordCount: 0,
   }
+}
 
   const amounts = recentRecords.map((record) =>
     calculateSojuEquivalent(
@@ -158,13 +167,14 @@ function calculateDrinkingStatus(
   level = Math.min(level, 6)
 
   return {
-    level,
-    name: DRINKING_LEVELS[level],
-    totalAmount,
-    drinkingDays,
-    bingeCount,
-    maxSingleAmount,
-  }
+  level,
+  name: DRINKING_LEVELS[level],
+  totalAmount,
+  drinkingDays,
+  bingeCount,
+  maxSingleAmount,
+  recentRecordCount: recentRecords.length,
+}
 }
 
 function App() {
@@ -229,12 +239,17 @@ function RecordPage() {
   }, [])
 
   const saveRecords = (updated: DrinkingRecord[]) => {
-    setRecords(updated)
-    localStorage.setItem(
-      'drinkingRecords',
-      JSON.stringify(updated),
-    )
-  }
+  const sorted = [...updated].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  )
+
+  setRecords(sorted)
+
+  localStorage.setItem(
+    'drinkingRecords',
+    JSON.stringify(sorted),
+  )
+}
 
   const saveRecord = (record: DrinkingRecord) => {
     const exists = records.some(
@@ -451,7 +466,7 @@ function RecordDetail({
 
         <DetailRow
           label="맥주"
-          value={`${record.beer}병`}
+          value={`${record.beer} × 500mL`}
         />
       </div>
 
@@ -650,9 +665,7 @@ function RecordForm({
   onCancel: () => void
   onSave: (record: DrinkingRecord) => void
 }) {
-  const today = new Date()
-    .toISOString()
-    .split('T')[0]
+  const today = getLocalDateKey()
 
   const [date, setDate] = useState(
     initialRecord?.date ?? today,
@@ -774,7 +787,7 @@ function RecordForm({
             />
 
             <AlcoholCounter
-              name="맥주"
+              name="맥주 500ml"
               value={beer}
               onMinus={() =>
                 setBeer((value) =>
@@ -880,7 +893,7 @@ function RecordCard({
 
         {record.beer > 0 && (
           <span className="rounded-full bg-neutral-100 px-3 py-1.5 text-sm">
-            맥주 {record.beer}병
+            맥주 {record.beer} × 500mL
           </span>
         )}
       </div>
@@ -1232,68 +1245,77 @@ function MyPage() {
   </div>
 
   {records.length === 0 ? (
-    <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
-      <p className="text-lg font-bold text-neutral-950">
-        아직 기록이 부족해요
-      </p>
+  <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
+    <p className="text-lg font-bold text-neutral-950">
+      아직 기록이 부족해요
+    </p>
 
-      <p className="mt-2 text-sm leading-6 text-neutral-500">
-        술자리 기록을 추가하면 음주 상태를 확인할 수 있습니다.
-      </p>
+    <p className="mt-2 text-sm text-neutral-500">
+      첫 술자리 기록을 추가해보세요.
+    </p>
+  </div>
+) : drinkingStatus.recentRecordCount === 0 ? (
+  <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
+    <p className="text-sm font-medium text-neutral-400">
+      Lv.0
+    </p>
+
+    <p className="mt-1 text-2xl font-bold">
+      간 평화구역
+    </p>
+
+    <p className="mt-4 text-sm text-neutral-400">
+      최근 30일 동안 기록된 음주가 없습니다.
+    </p>
+  </div>
+) : (
+  <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
+    <p className="text-sm font-medium text-neutral-400">
+      Lv.{drinkingStatus.level}
+    </p>
+
+    <p className="mt-1 text-2xl font-bold">
+      {drinkingStatus.name}
+    </p>
+
+    <div className="mt-5 grid grid-cols-7 gap-1">
+      {DRINKING_LEVELS.map((_, index) => (
+        <div
+          key={index}
+          className={`h-1.5 rounded-full ${
+            index <= drinkingStatus.level
+              ? 'bg-white'
+              : 'bg-neutral-700'
+          }`}
+        />
+      ))}
     </div>
-  ) : (
-    <>
-      <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
-        <p className="text-sm font-medium text-neutral-400">
-          Lv.{drinkingStatus.level}
-        </p>
 
-        <p className="mt-1 text-2xl font-bold">
-          {drinkingStatus.name}
-        </p>
+    <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-400">
+      <span>
+        총{' '}
+        <strong className="text-white">
+          {drinkingStatus.totalAmount.toFixed(2)}병
+        </strong>
+      </span>
 
-        <div className="mt-5 grid grid-cols-7 gap-1">
-          {DRINKING_LEVELS.map((_, index) => (
-            <div
-              key={index}
-              className={`h-1.5 rounded-full ${
-                index <= drinkingStatus.level
-                  ? 'bg-white'
-                  : 'bg-neutral-700'
-              }`}
-            />
-          ))}
-        </div>
+      <span>
+        음주{' '}
+        <strong className="text-white">
+          {drinkingStatus.drinkingDays}일
+        </strong>
+      </span>
 
-        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-400">
-          <span>
-            총{' '}
-            <strong className="font-semibold text-white">
-              {drinkingStatus.totalAmount.toFixed(2)}병
-            </strong>
-          </span>
+      <span>
+        1.3병 이상{' '}
+        <strong className="text-white">
+          {drinkingStatus.bingeCount}회
+        </strong>
+      </span>
+    </div>
+  </div>
+)}
 
-          <span>
-            음주{' '}
-            <strong className="font-semibold text-white">
-              {drinkingStatus.drinkingDays}일
-            </strong>
-          </span>
-
-          <span>
-            1.3병 이상{' '}
-            <strong className="font-semibold text-white">
-              {drinkingStatus.bingeCount}회
-            </strong>
-          </span>
-        </div>
-      </div>
-
-      <p className="mt-2 text-xs leading-5 text-neutral-400">
-        최근 30일 음주량과 빈도를 기반으로 한 자체 지표입니다.
-      </p>
-    </>
-  )}
 </div>
 
     </section>
