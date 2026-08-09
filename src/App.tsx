@@ -1061,47 +1061,6 @@ function MyPage() {
   const drinkingStatus =
   calculateDrinkingStatus(records)
 
-  const monthlyTrend = Array.from({ length: 6 }, (_, index) => {
-  const targetDate = new Date(
-    currentYear,
-    today.getMonth() - (5 - index),
-    1,
-  )
-
-  const year = targetDate.getFullYear()
-  const month = targetDate.getMonth() + 1
-
-  const monthKey =
-    `${year}-${String(month).padStart(2, '0')}`
-
-  const targetRecords = records.filter((record) =>
-    record.date.startsWith(monthKey),
-  )
-
-  const amount = targetRecords.reduce((sum, record) => {
-    return (
-      sum +
-      calculateSojuEquivalent(
-        record.soju,
-        record.beer,
-        record.headCount,
-      )
-    )
-  }, 0)
-
-  return {
-    key: monthKey,
-    label: `${month}월`,
-    amount,
-    count: targetRecords.length,
-  }
-})
-
-const maxMonthlyAmount = Math.max(
-  ...monthlyTrend.map((item) => item.amount),
-  1,
-)
-
   const saveTolerance = () => {
     const value = Number(toleranceInput)
 
