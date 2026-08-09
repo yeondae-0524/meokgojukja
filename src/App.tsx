@@ -1132,23 +1132,6 @@ function MyPage() {
         />
       </div>
 
-      <div className="mt-3 rounded-3xl bg-neutral-950 p-6 text-white">
-        <p className="text-sm text-neutral-400">
-          이번 달 총 음주량
-        </p>
-
-        <p className="mt-2 text-4xl font-bold tracking-tight">
-          {totalAmount.toFixed(2)}
-          <span className="ml-1 text-base font-medium text-neutral-400">
-            병
-          </span>
-        </p>
-
-        <p className="mt-2 text-sm text-neutral-400">
-          소주 환산 기준
-        </p>
-      </div>
-
       <div className="mt-10">
         <div className="flex items-end justify-between">
           <div>
@@ -1237,13 +1220,7 @@ function MyPage() {
           </div>
         )}
       </div>
-
-      {myTolerance !== null && monthlyRecords.length > 0 && (
-        <div className="mt-10">
-          <h2 className="text-xl font-bold text-neutral-950">
-            주량 비교
-          </h2>
-          <div className="mt-8">
+      <div className="mt-10 pb-4">
   <div className="flex items-end justify-between">
     <h2 className="text-xl font-bold text-neutral-950">
       음주 상태
@@ -1254,120 +1231,71 @@ function MyPage() {
     </span>
   </div>
 
-  <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
-    <p className="text-sm font-medium text-neutral-400">
-      Lv.{drinkingStatus.level}
-    </p>
+  {records.length === 0 ? (
+    <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
+      <p className="text-lg font-bold text-neutral-950">
+        아직 기록이 부족해요
+      </p>
 
-    <p className="mt-1 text-2xl font-bold">
-      {drinkingStatus.name}
-    </p>
-
-    <div className="mt-5 grid grid-cols-7 gap-1">
-      {DRINKING_LEVELS.map((_, index) => (
-        <div
-          key={index}
-          className={`h-1.5 rounded-full ${
-            index <= drinkingStatus.level
-              ? 'bg-white'
-              : 'bg-neutral-700'
-          }`}
-        />
-      ))}
+      <p className="mt-2 text-sm leading-6 text-neutral-500">
+        술자리 기록을 추가하면 음주 상태를 확인할 수 있습니다.
+      </p>
     </div>
+  ) : (
+    <>
+      <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
+        <p className="text-sm font-medium text-neutral-400">
+          Lv.{drinkingStatus.level}
+        </p>
 
-    <p className="mt-5 text-sm text-neutral-400">
-      최근 30일{' '}
-      <span className="font-semibold text-white">
-        {drinkingStatus.totalAmount.toFixed(2)}병
-      </span>
-      {' · '}
-      음주{' '}
-      <span className="font-semibold text-white">
-        {drinkingStatus.drinkingDays}일
-      </span>
-      {' · '}
-      1.3병 이상{' '}
-      <span className="font-semibold text-white">
-        {drinkingStatus.bingeCount}회
-      </span>
-    </p>
-  </div>
+        <p className="mt-1 text-2xl font-bold">
+          {drinkingStatus.name}
+        </p>
 
-  <p className="mt-2 text-xs leading-5 text-neutral-400">
-    기록된 음주량과 빈도를 기반으로 한 자체 지표이며 의료 진단이 아닙니다.
-  </p>
-</div>
-
-          <div className="mt-4 overflow-hidden rounded-3xl border border-neutral-200">
-            <ComparisonRow
-              label="내 주량"
-              value={`${myTolerance.toFixed(2)}병`}
+        <div className="mt-5 grid grid-cols-7 gap-1">
+          {DRINKING_LEVELS.map((_, index) => (
+            <div
+              key={index}
+              className={`h-1.5 rounded-full ${
+                index <= drinkingStatus.level
+                  ? 'bg-white'
+                  : 'bg-neutral-700'
+              }`}
             />
+          ))}
+        </div>
 
-            <ComparisonRow
-              label="이번 달 평균"
-              value={`${averageAmount.toFixed(2)}병`}
-            />
-
-            <ComparisonRow
-              label="이번 달 최대"
-              value={`${maxAmount.toFixed(2)}병`}
-              last
-            />
-          </div>
-          <div className="mt-8">
-  <div className="flex items-center justify-between">
-    <h2 className="text-xl font-bold text-neutral-950">
-      음주 상태
-    </h2>
-
-    <span className="text-xs text-neutral-400">
-      이번 달 기준
-    </span>
-  </div>
-
-  <div className="mt-4 rounded-3xl border border-neutral-200 p-5">
-    {monthlyRecords.length === 0 ? (
-      <>
-        <p className="text-lg font-bold text-neutral-950">
-          기록 없음
-        </p>
-
-        <p className="mt-2 text-sm leading-6 text-neutral-500">
-          이번 달 술자리 기록이 아직 없습니다.
-        </p>
-      </>
-    ) : (
-      <>
-        <p className="text-lg font-bold text-neutral-950">
-          기록 확인 중
-        </p>
-
-        <p className="mt-2 text-sm leading-6 text-neutral-500">
-          이번 달 {monthlyRecords.length}회의 술자리가 기록되어 있습니다.
-        </p>
-
-        <div className="mt-4 flex items-center justify-between rounded-2xl bg-neutral-100 px-4 py-3">
-          <span className="text-sm text-neutral-500">
-            1회 평균
+        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-400">
+          <span>
+            총{' '}
+            <strong className="font-semibold text-white">
+              {drinkingStatus.totalAmount.toFixed(2)}병
+            </strong>
           </span>
 
-          <span className="font-bold text-neutral-950">
-            {averageAmount.toFixed(2)}병
+          <span>
+            음주{' '}
+            <strong className="font-semibold text-white">
+              {drinkingStatus.drinkingDays}일
+            </strong>
+          </span>
+
+          <span>
+            1.3병 이상{' '}
+            <strong className="font-semibold text-white">
+              {drinkingStatus.bingeCount}회
+            </strong>
           </span>
         </div>
-      </>
-    )}
-  </div>
+      </div>
 
-  <p className="mt-3 text-xs leading-5 text-neutral-400">
-    음주 상태는 향후 객관적인 기준을 적용해 안내할 예정입니다.
-  </p>
+      <p className="mt-2 text-xs leading-5 text-neutral-400">
+        최근 30일 음주량과 빈도를 기반으로 한 자체 지표입니다.
+      </p>
+    </>
+  )}
 </div>
-        </div>
-        
-      )}
+
     </section>
   )
 }
@@ -1405,32 +1333,6 @@ function GameCard({
       <p className="text-xs text-neutral-400">{type}</p>
       <p className="mt-2 text-lg font-bold">{title}</p>
     </button>
-  )
-}
-
-function ComparisonRow({
-  label,
-  value,
-  last = false,
-}: {
-  label: string
-  value: string
-  last?: boolean
-}) {
-  return (
-    <div
-      className={`flex items-center justify-between px-5 py-4 ${
-        last ? '' : 'border-b border-neutral-200'
-      }`}
-    >
-      <span className="text-sm text-neutral-500">
-        {label}
-      </span>
-
-      <span className="font-bold text-neutral-950">
-        {value}
-      </span>
-    </div>
   )
 }
 
