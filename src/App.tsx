@@ -46,6 +46,36 @@ const DRINKING_LEVELS = [
   '좀비 모드',
   '간 비상사태',
 ]
+const DRINKING_LEVEL_STYLES = [
+  {
+    card: 'bg-[#16A34A]',
+    shadow: 'shadow-[0_12px_32px_rgba(22,163,74,0.22)]',
+  },
+  {
+    card: 'bg-[#65A30D]',
+    shadow: 'shadow-[0_12px_32px_rgba(101,163,13,0.22)]',
+  },
+  {
+    card: 'bg-[#D89A00]',
+    shadow: 'shadow-[0_12px_32px_rgba(216,154,0,0.22)]',
+  },
+  {
+    card: 'bg-[#EA580C]',
+    shadow: 'shadow-[0_12px_32px_rgba(234,88,12,0.24)]',
+  },
+  {
+    card: 'bg-[#C2410C]',
+    shadow: 'shadow-[0_12px_32px_rgba(194,65,12,0.25)]',
+  },
+  {
+    card: 'bg-[#DC2626]',
+    shadow: 'shadow-[0_12px_32px_rgba(220,38,38,0.25)]',
+  },
+  {
+    card: 'bg-[#991B1B]',
+    shadow: 'shadow-[0_12px_32px_rgba(153,27,27,0.28)]',
+  },
+]
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear()
@@ -203,8 +233,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100">
-      <main className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-white pb-28">
+    <div className="min-h-screen bg-[#EDF3EE]">
+  <main className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-[#F8FAF8] pb-28">
 
         {/* 페이지 */}
         <div
@@ -426,7 +456,16 @@ function RecordPage() {
           setEditingRecord(null)
           setIsWriting(true)
         }}
-        className="mt-8 w-full rounded-2xl bg-neutral-950 px-5 py-4 text-base font-semibold text-white active:scale-[0.99]"
+        className="
+  mt-8 w-full rounded-2xl
+  bg-[#20B85A]
+  px-5 py-4
+  text-base font-semibold text-white
+  shadow-[0_10px_28px_rgba(32,184,90,0.22)]
+  transition
+  active:scale-[0.98]
+  active:bg-[#199E4C]
+"
       >
         기록 추가
       </button>
@@ -566,11 +605,19 @@ function RecordDetail({
 
       <div className="mt-8 flex gap-3">
         <button
-          onClick={onEdit}
-          className="flex-1 rounded-2xl bg-neutral-950 py-4 font-semibold text-white"
-        >
-          수정
-        </button>
+  onClick={onEdit}
+  className="
+    flex-1 rounded-2xl
+    bg-[#20B85A]
+    py-4
+    font-semibold text-white
+    transition
+    active:scale-[0.98]
+    active:bg-[#199E4C]
+  "
+>
+  수정
+</button>
 
         <button
           onClick={onDelete}
@@ -707,8 +754,8 @@ function Calendar({
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition ${
                   selected
-                    ? 'bg-neutral-950 text-white'
-                    : 'text-neutral-700 active:bg-neutral-100'
+  ? 'bg-[#166534] text-white shadow-sm'
+  : 'text-neutral-700 active:bg-[#EAF7EE]'
                 }`}
               >
                 {day}
@@ -717,11 +764,11 @@ function Calendar({
               <div className="mt-0.5 h-1">
                 {recorded && (
                   <div
-                    className={`h-1 w-1 rounded-full ${
-                      selected
-                        ? 'bg-neutral-950'
-                        : 'bg-neutral-500'
-                    }`}
+                    className={`h-1.5 w-1.5 rounded-full ${
+  selected
+    ? 'bg-white'
+    : 'bg-[#20B85A]'
+}`}
                   />
                 )}
               </div>
@@ -910,7 +957,16 @@ function RecordForm({
 
       <button
         onClick={handleSave}
-        className="mt-10 w-full rounded-2xl bg-neutral-950 py-4 text-base font-semibold text-white active:scale-[0.99]"
+        className="
+  mt-10 w-full rounded-2xl
+  bg-[#20B85A]
+  py-4
+  text-base font-semibold text-white
+  shadow-[0_10px_28px_rgba(32,184,90,0.20)]
+  transition
+  active:scale-[0.98]
+  active:bg-[#199E4C]
+"
       >
         {initialRecord
           ? '수정 완료'
@@ -1150,6 +1206,9 @@ function MyPage() {
       : 0
   const drinkingStatus =
   calculateDrinkingStatus(records)
+  
+  const drinkingStyle =
+  DRINKING_LEVEL_STYLES[drinkingStatus.level]
 
   const saveTolerance = () => {
     const value = Number(toleranceInput)
@@ -1322,80 +1381,108 @@ function MyPage() {
   </div>
 
   {records.length === 0 ? (
-  <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
-    <p className="text-lg font-bold text-neutral-950">
-      아직 기록이 부족해요
-    </p>
+    <div className="mt-4 rounded-3xl bg-neutral-100 p-6">
+      <p className="text-lg font-bold text-neutral-950">
+        아직 기록이 부족해요
+      </p>
 
-    <p className="mt-2 text-sm text-neutral-500">
-      첫 술자리 기록을 추가해보세요.
-    </p>
-  </div>
-) : drinkingStatus.recentRecordCount === 0 ? (
-  <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
-    <p className="text-sm font-medium text-neutral-400">
-      Lv.0
-    </p>
-
-    <p className="mt-1 text-2xl font-bold">
-      간 평화구역
-    </p>
-
-    <p className="mt-4 text-sm text-neutral-400">
-      최근 30일 동안 기록된 음주가 없습니다.
-    </p>
-  </div>
-) : (
-  <div className="mt-4 rounded-3xl bg-neutral-950 p-6 text-white">
-    <p className="text-sm font-medium text-neutral-400">
-      Lv.{drinkingStatus.level}
-    </p>
-
-    <p className="mt-1 text-2xl font-bold">
-      {drinkingStatus.name}
-    </p>
-
-    <div className="mt-5 grid grid-cols-7 gap-1">
-      {DRINKING_LEVELS.map((_, index) => (
-        <div
-          key={index}
-          className={`h-1.5 rounded-full ${
-            index <= drinkingStatus.level
-              ? 'bg-white'
-              : 'bg-neutral-700'
-          }`}
-        />
-      ))}
+      <p className="mt-2 text-sm text-neutral-500">
+        첫 술자리 기록을 추가해보세요.
+      </p>
     </div>
+  ) : (
+    <>
+      <div
+        className={`
+          relative mt-4 overflow-hidden rounded-3xl
+          p-6 text-white
+          transition-all duration-500
+          ${drinkingStyle.card}
+          ${drinkingStyle.shadow}
+        `}
+      >
+        {/* 유리 빛 효과 */}
+        <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/15 blur-3xl" />
 
-    <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-400">
-      <span>
-        총{' '}
-        <strong className="text-white">
-          {drinkingStatus.totalAmount.toFixed(2)}병
-        </strong>
-      </span>
+        <div className="pointer-events-none absolute -bottom-20 -left-12 h-40 w-40 rounded-full bg-black/10 blur-3xl" />
 
-      <span>
-        음주{' '}
-        <strong className="text-white">
-          {drinkingStatus.drinkingDays}일
-        </strong>
-      </span>
+        <div className="relative">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full border border-white/15 bg-black/10 px-3 py-1 text-xs font-bold backdrop-blur-md">
+              Lv.{drinkingStatus.level}
+            </span>
 
-      <span>
-        1.3병 이상{' '}
-        <strong className="text-white">
-          {drinkingStatus.bingeCount}회
-        </strong>
-      </span>
-    </div>
-  </div>
-)}
+            <span className="text-xs font-medium text-white/70">
+              최근 30일
+            </span>
+          </div>
 
+          <p className="mt-4 text-3xl font-bold tracking-tight">
+            {drinkingStatus.name}
+          </p>
+
+          {drinkingStatus.recentRecordCount === 0 ? (
+            <p className="mt-3 text-sm leading-6 text-white/75">
+              최근 30일 동안 기록된 음주가 없습니다.
+            </p>
+          ) : (
+            <>
+              <div className="mt-6 grid grid-cols-7 gap-1.5">
+                {DRINKING_LEVELS.map((_, index) => (
+                  <div
+                    key={index}
+                    className={`h-1.5 rounded-full transition-all duration-500 ${
+                      index <= drinkingStatus.level
+                        ? 'bg-white'
+                        : 'bg-black/20'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-6 grid grid-cols-3 gap-2">
+                <div className="rounded-2xl border border-white/10 bg-black/10 px-3 py-3 backdrop-blur-md">
+                  <p className="text-[11px] text-white/65">
+                    총 음주량
+                  </p>
+
+                  <p className="mt-1 font-bold">
+                    {drinkingStatus.totalAmount.toFixed(2)}병
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-black/10 px-3 py-3 backdrop-blur-md">
+                  <p className="text-[11px] text-white/65">
+                    음주일
+                  </p>
+
+                  <p className="mt-1 font-bold">
+                    {drinkingStatus.drinkingDays}일
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-black/10 px-3 py-3 backdrop-blur-md">
+                  <p className="text-[11px] text-white/65">
+                    1.3병 이상
+                  </p>
+
+                  <p className="mt-1 font-bold">
+                    {drinkingStatus.bingeCount}회
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <p className="mt-3 text-xs leading-5 text-neutral-400">
+        최근 30일 음주량과 빈도를 기반으로 한 자체 지표입니다.
+      </p>
+    </>
+  )}
 </div>
-
-    </section>
+</section>
   )
 }
 
